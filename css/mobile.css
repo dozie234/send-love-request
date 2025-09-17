@@ -1,0 +1,6 @@
+@media(max-width:768px){
+        h1 { font-size: 1.5rem; }
+      .box { padding: 15px; }
+      input, button { font-size: 14px; padding: 10px; }
+      .copy-btn { font-size: 12px; padding: 6px 10px; }
+}

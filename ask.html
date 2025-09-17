@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+    <style>
+     body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: linear-gradient(to right, #fbc2eb, #a6c1ee);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .card {
+      background: white;
+      padding: 25px;
+      border-radius: 16px;
+      box-shadow: 0 6px 15px rgba(0,0,0,0.1);
+      width: 100%;
+      max-width: 400px;
+      animation: fadeIn 1s ease-in-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    h2 {
+      text-align: center;
+      color: #d6336c;
+      margin-bottom: 20px;
+    }
+    label {
+      font-weight: bold;
+      display: block;
+      margin: 10px 0 5px;
+    }
+    input, textarea {
+      width: 100%;
+      padding: 10px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 15px;
+      font-size: 14px;
+      transition: border 0.3s;
+    }
+    input:focus, textarea:focus {
+      border: 1px solid #d6336c;
+      outline: none;
+    }
+    button {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 8px;
+      background: #d6336c;
+      color: white;
+      font-size: 16px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: background 0.3s;
+    }
+    button:hover {
+      background: #a71d2a;
+    }
+
+    /* Heart animation when sending */
+    .flying-heart {
+      position: absolute;
+      font-size: 24px;
+      animation: fly 1s linear forwards;
+    }
+    @keyframes fly {
+      0% { transform: translateY(0) scale(1); opacity: 1; }
+      100% { transform: translateY(-200px) scale(0.5); opacity: 0; }
+    }
+
+    /* Responsive tweaks */
+    @media(max-width: 500px) {
+      .card { padding: 20px; }
+      h2 { font-size: 1.5rem; }
+    }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Send a Love Request 💌</h2>
+    <form id="askForm">
+      <label>Your Name</label>
+      <input type="text" id="sender" required>
+
+      <label>Message</label>
+      <textarea id="message" rows="4" required></textarea>
+
+      <label>To (username)</label>
+      <input type="text" id="receiver" required>
+
+      <button type="submit">Send 💖</button>
+    </form>
+  </div>
+
+  <script>
+    document.getElementById("askForm").addEventListener("submit", function(e) {
+      e.preventDefault();
+      
+      let sender = document.getElementById("sender").value;
+      let message = document.getElementById("message").value;
+      let receiver = document.getElementById("receiver").value;
+
+      let allRequests = JSON.parse(localStorage.getItem('allRequests')) || {};
+      if(!allRequests[receiver]) allRequests[receiver] = [];
+
+      allRequests[receiver].push({name: sender, message: message});
+      localStorage.setItem('allRequests', JSON.stringify(allRequests));
+
+      // Flying heart animation
+      let heart = document.createElement("div");
+      heart.className = "flying-heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = "50%";
+      heart.style.top = "50%";
+      heart.style.transform = "translate(-50%, -50%)";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(), 1000);
+
+      alert("Request sent to " + receiver + " 💌");
+      this.reset();
+    });
+  </script>
+</body>
+</html>

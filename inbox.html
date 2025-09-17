@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Document</title>
+</head>
+<body>
+     <style>
+    body {
+      font-family: Arial, sans-serif;
+      padding: 20px;
+      background: linear-gradient(to right, #ffdde1, #ee9ca7);
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+    h2 {
+      text-align: center;
+      color: #d6336c;
+      margin-bottom: 20px;
+      font-size: 2rem;
+    }
+    .request {
+      background: white;
+      padding: 15px;
+      margin: 10px 0;
+      border-radius: 12px;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+      animation: fadeIn 0.8s ease-in-out;
+      position: relative;
+    }
+    @keyframes fadeIn {
+      from {opacity: 0; transform: translateY(20px);}
+      to {opacity: 1; transform: translateY(0);}
+    }
+    .btns { 
+      margin-top: 10px; 
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: bold;
+      font-size: 14px;
+      transition: 0.3s;
+    }
+    .accept { background: #28a745; color: white; }
+    .accept:hover { background: #1e7e34; }
+    .reject { background: #dc3545; color: white; }
+    .reject:hover { background: #a71d2a; }
+
+    /* Falling hearts */
+    .heart {
+      position: absolute;
+      top: -20px;
+      font-size: 24px;
+      color: red;
+      animation: fall 6s linear infinite;
+      opacity: 0.7;
+    }
+    @keyframes fall {
+      0% { transform: translateY(0) rotate(0deg); }
+      100% { transform: translateY(100vh) rotate(360deg); }
+    }
+
+    /* Confetti */
+    .confetti {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      background: gold;
+      animation: confettiFall 1s linear forwards;
+    }
+    @keyframes confettiFall {
+      from { transform: translateY(0) rotate(0deg); opacity: 1; }
+      to { transform: translateY(200px) rotate(720deg); opacity: 0; }
+    }
+
+    /* Broken heart */
+    .broken-heart {
+      position: absolute;
+      font-size: 30px;
+      animation: breakHeart 1s forwards;
+    }
+    @keyframes breakHeart {
+      0% { transform: scale(1); opacity: 1; }
+      100% { transform: scale(0.5) rotate(45deg); opacity: 0; }
+    }
+
+    /* Responsive tweaks */
+    @media(max-width: 600px) {
+      h2 { font-size: 1.5rem; }
+      .request { padding: 12px; font-size: 14px; }
+      button { font-size: 12px; padding: 8px; }
+    }
+  </style>
+</head>
+<body>
+  <h2 id="title">💌 My Requests</h2>
+  <div id="list"></div>
+
+  <script>
+    // Get username from ?user=
+    const params = new URLSearchParams(window.location.search);
+    const user = params.get("user") || "default";
+    document.getElementById("title").innerText = "💌 Requests for " + user;
+
+    // Fetch saved requests
+    let allRequests = JSON.parse(localStorage.getItem('allRequests')) || {};
+    let requests = allRequests[user] || [];
+    let list = document.getElementById('list');
+
+    if(requests.length === 0) {
+      list.innerHTML = "<p style='text-align:center;'>No requests yet.</p>";
+    } else {
+      requests.forEach(r => {
+        let div = document.createElement("div");
+        div.className = "request";
+        div.innerHTML = `
+          <strong>${r.name}</strong><br>
+          <p>${r.message}</p>
+          <div class="btns">
+            <button class="accept" onclick="acceptRequest(this)">Accept ✅</button>
+            <button class="reject" onclick="rejectRequest(this)">Reject ❌</button>
+          </div>
+        `;
+        list.appendChild(div);
+      });
+    }
+
+    // Floating hearts
+    function createHeart() {
+      let heart = document.createElement("div");
+      heart.className = "heart";
+      heart.innerHTML = "❤️";
+      heart.style.left = Math.random() * window.innerWidth + "px";
+      heart.style.fontSize = (20 + Math.random()*20) + "px";
+      document.body.appendChild(heart);
+      setTimeout(() => { heart.remove(); }, 6000);
+    }
+    setInterval(createHeart, 500);
+
+    // Accept = confetti
+    function acceptRequest(btn) {
+      let parent = btn.closest(".request");
+      for(let i=0; i<20; i++) {
+        let conf = document.createElement("div");
+        conf.className = "confetti";
+        conf.style.left = (parent.offsetLeft + 100) + "px";
+        conf.style.top = (parent.offsetTop + 20) + "px";
+        conf.style.background = ["gold","blue","pink","green","purple"][Math.floor(Math.random()*5)];
+        document.body.appendChild(conf);
+        setTimeout(()=>conf.remove(), 1000);
+      }
+      alert("You accepted ❤️");
+      parent.remove();
+    }
+
+    // Reject = broken heart
+    function rejectRequest(btn) {
+      let parent = btn.closest(".request");
+      let heart = document.createElement("div");
+      heart.className = "broken-heart";
+      heart.innerHTML = "💔";
+      heart.style.left = (parent.offsetLeft + 80) + "px";
+      heart.style.top = (parent.offsetTop + 20) + "px";
+      document.body.appendChild(heart);
+      setTimeout(()=>heart.remove(), 1000);
+
+      alert("You rejected 💔");
+      parent.remove();
+    }
+  </script>
+</body>
+</html>
